@@ -38,6 +38,8 @@ func TrimAndReformat(src []byte) ([]byte, error) {
 
 	Trim(fset, f)
 
+	ast.SortImports(fset, f)
+
 	var buf bytes.Buffer
 	if err := format.Node(&buf, fset, f); err != nil {
 		return nil, err

@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"golang.org/x/tools/go/ast/astutil"
+	"golang.org/x/tools/imports"
 )
 
 // Trim removes any unused imports from the given file.
@@ -38,11 +39,16 @@ func TrimAndReformat(src []byte) ([]byte, error) {
 
 	Trim(fset, f)
 
-	ast.SortImports(fset, f)
-
 	var buf bytes.Buffer
 	if err := format.Node(&buf, fset, f); err != nil {
 		return nil, err
 	}
-	return buf.Bytes(), nil
+	return imports.Process("generated.go", buf.Bytes(), &imports.Options{
+		Fragment:   false,
+		AllErrors:  false,
+		Comments:   true,
+		TabIndent:  true,
+		TabWidth:   8,
+		FormatOnly: true,
+	})
 }
